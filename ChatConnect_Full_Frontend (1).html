@@ -1,0 +1,1995 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ChatConnect — Real-Time Chat Frontend</title>
+<style>
+
+/* ===== ChatConnect message composer ===== */
+
+.compose-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    box-sizing: border-box;
+}
+
+.compose-row > button {
+    flex-shrink: 0;
+}
+
+.message-entry {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 25px;
+    box-sizing: border-box;
+}
+
+.message-entry #messageInput {
+    flex: 1;
+    min-width: 0;
+    width: 100%;
+    margin: 0;
+    padding: 10px 4px;
+    border: none !important;
+    outline: none;
+    background: transparent !important;
+    box-shadow: none !important;
+    font-size: 15px;
+}
+
+/* Selected file preview inside the message box */
+
+#filePreview {
+    flex-shrink: 0;
+    max-width: 200px;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 10px;
+    background: #f1eaff;
+    border-radius: 12px;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+#filePreview span {
+    display: block;
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+#filePreview button {
+    flex-shrink: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+/* Attachment links inside chat messages */
+
+.file-message-link {
+    display: block;
+    margin-top: 5px;
+    color: inherit;
+    text-decoration: underline;
+    overflow-wrap: anywhere;
+}
+
+
+:root{--purple:#6d28d9;--pink:#db2777;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--panel:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Segoe UI,Arial,sans-serif;color:var(--ink);background:#f8fafc;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.auth-page{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 10% 15%,#8b5cf6 0,transparent 25%),radial-gradient(circle at 90% 85%,#ec4899 0,transparent 25%),linear-gradient(135deg,#0f172a,#312e81,#581c87)}
+.auth-box{width:min(430px,100%);background:#ffffffF5;border-radius:24px;padding:34px;box-shadow:0 25px 70px #0005}
+.logo{text-align:center;margin-bottom:22px}.logo-icon{width:60px;height:60px;display:grid;place-items:center;margin:0 auto 10px;border-radius:18px;background:linear-gradient(135deg,#7c3aed,#ec4899);font-size:28px;color:white}.logo h1{font-size:28px;color:#7c3aed}.logo p{color:var(--muted);font-size:13px;margin-top:5px}
+.auth-box h2{text-align:center;margin:15px 0 22px}.field{margin-bottom:15px}.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px}.field input,.field select,.field textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;outline:none;background:white}.field input:focus,.field select:focus,.field textarea:focus{border-color:#8b5cf6;box-shadow:0 0 0 3px #8b5cf622}
+.primary{border:0;color:white;background:linear-gradient(90deg,#7c3aed,#db2777);border-radius:10px;padding:12px 16px;font-weight:700}.full{width:100%}.switch{text-align:center;margin-top:18px;color:var(--muted);font-size:13px}.link{border:0;background:none;color:#7c3aed;font-weight:700}.notice{font-size:13px;margin-top:12px;text-align:center;min-height:18px}
+.app{display:none;height:100vh;min-height:570px}.sidebar{width:285px;background:linear-gradient(180deg,#111827,#1e1b4b,#312e81);color:white;display:flex;flex-direction:column;flex-shrink:0}.profile{display:flex;align-items:center;gap:12px;padding:20px;border-bottom:1px solid #ffffff20}.avatar{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#6366f1,#a855f7);color:white;font-weight:800;flex-shrink:0;object-fit:cover;overflow:hidden}.avatar.big{width:52px;height:52px}.profile .muted{color:#86efac;font-size:12px;margin-top:4px}.search{padding:14px}.search input{width:100%;padding:11px;border:1px solid #ffffff30;border-radius:10px;background:#ffffff12;color:white;outline:none}.search input::placeholder{color:#cbd5e1}.contacts{flex:1;overflow:auto}.contact{display:flex;align-items:center;gap:10px;padding:12px 15px;cursor:pointer;border-bottom:1px solid #ffffff0d}.contact:hover,.contact.active{background:#8b5cf640}.contact-info{min-width:0;flex:1}.contact-info b{font-size:13px}.contact-info small{display:block;color:#cbd5e1;font-size:11px;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dot{width:8px;height:8px;background:#4ade80;border-radius:50%}.menu{border-top:1px solid #ffffff22;padding:8px}.menu button,.analytics-nav button{width:100%;text-align:left;padding:12px;border:0;border-radius:9px;background:transparent;color:#e2e8f0}.menu button:hover,.analytics-nav button:hover{background:#ffffff18}.menu .logout{color:#fda4af}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}.chat-header{height:72px;display:flex;align-items:center;justify-content:space-between;padding:12px 22px;background:white;border-bottom:1px solid var(--line);gap:10px}.person{display:flex;align-items:center;gap:10px}.person h3{font-size:16px}.person p{font-size:12px;color:#16a34a;margin-top:3px}.header-right{display:flex;align-items:center;gap:8px}.pill{font-size:12px;padding:7px 10px;border-radius:18px;background:#dcfce7;color:#166534}.pill.offline{background:#fee2e2;color:#991b1b}.icon-btn{border:0;background:#ede9fe;border-radius:10px;padding:10px}
+.messages{flex:1;overflow:auto;padding:22px;background:radial-gradient(circle at top right,#ede9fe,transparent 30%),radial-gradient(circle at bottom left,#fce7f3,transparent 30%),#f8fafc}.bubble{max-width:min(65%,540px);padding:11px 14px;border-radius:16px;margin-bottom:12px;overflow-wrap:anywhere;box-shadow:0 3px 10px #00008}.bubble.received{background:white;border:1px solid var(--line);border-bottom-left-radius:4px}.bubble.sent{margin-left:auto;background:linear-gradient(135deg,#7c3aed,#db2777);color:white;border-bottom-right-radius:4px}.bubble small{display:block;font-size:10px;opacity:.75;margin-top:5px}.typing{display:none;color:#7c3aed;font-size:12px;padding:5px 20px}.composer{background:white;border-top:1px solid var(--line);padding:13px 16px}.compose-row{display:flex;gap:8px;align-items:center}.compose-row input[type=text]{flex:1;min-width:0;padding:12px 16px;border:1px solid #cbd5e1;border-radius:22px;outline:none}.compose-row button{border:0;border-radius:11px;padding:11px;background:#f1f5f9}.compose-row .send{background:linear-gradient(135deg,#7c3aed,#db2777);color:white}.translate-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}.translate-row select{padding:6px;border:1px solid var(--line);border-radius:7px}.translate-row button{padding:7px 10px;border:0;border-radius:7px;background:#ede9fe;color:#5b21b6}
+.overlay{display:none;position:fixed;inset:0;background:#0f172a77;z-index:10;align-items:center;justify-content:center;padding:16px}.modal{width:min(540px,100%);max-height:90vh;overflow:auto;background:white;border-radius:18px;padding:22px;box-shadow:0 25px 70px #0005}.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.modal-head h2{font-size:21px;color:#5b21b6}.close{border:0;background:#f1f5f9;border-radius:8px;padding:8px 11px}.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:18px}.tabs button{border:0;padding:8px 10px;border-radius:8px;background:#f1f5f9;color:#475569;font-size:12px}.tabs button.active{background:#ede9fe;color:#5b21b6;font-weight:700}.setting-panel{display:none}.setting-panel.active{display:block}.setting-row{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:13px 0;border-bottom:1px solid #f1f5f9}.setting-row p{font-size:13px}.setting-row small{display:block;color:var(--muted);margin-top:4px;font-size:11px}.toggle{width:44px;height:24px;appearance:none;background:#cbd5e1;border-radius:20px;position:relative;flex-shrink:0;cursor:pointer}.toggle:checked{background:#7c3aed}.toggle:before{content:"";position:absolute;width:18px;height:18px;top:3px;left:3px;background:white;border-radius:50%;transition:.2s}.toggle:checked:before{left:23px}.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}.secondary{border:1px solid var(--line);background:white;border-radius:9px;padding:10px 14px}.status-box{padding:12px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;font-size:13px;margin:12px 0}.warning{font-size:12px;color:#92400e;background:#fffbeb;padding:10px;border-radius:9px;margin-top:12px;line-height:1.5}
+.analytics{display:none;flex:1;overflow:auto;padding:28px;background:linear-gradient(135deg,#f8fafc,#eef2ff,#fdf2f8)}.analytics h1{color:#5b21b6}.analytics p.sub{color:var(--muted);margin:7px 0 22px}.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.stat,.chart,.activity{background:white;padding:20px;border-radius:15px;border:1px solid var(--line);box-shadow:0 6px 20px #0f172a0a}.stat h3{font-size:12px;color:var(--muted);margin-bottom:10px}.stat strong{font-size:28px;color:#7c3aed}.chart,.activity{margin-top:18px}.chart h2,.activity h2{font-size:18px;margin-bottom:18px}.bar{margin:13px 0}.bar label{display:block;font-size:12px;margin-bottom:6px}.bar-bg{height:22px;background:#e2e8f0;border-radius:7px;overflow:hidden}.bar-fill{height:100%;background:linear-gradient(90deg,#6366f1,#ec4899);color:white;text-align:right;padding-right:7px;font-size:11px;line-height:22px}.activity p{padding:10px 0;border-bottom:1px solid #f1f5f9;font-size:13px}.toast{position:fixed;bottom:20px;right:20px;background:#111827;color:white;padding:12px 16px;border-radius:10px;display:none;z-index:20;max-width:90vw}
+@media(max-width:850px){.sidebar{width:230px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+@media(max-width:600px){
+  .app{
+    min-height:500px;
+  }
+
+  .sidebar{
+    width:260px;
+    min-width:260px;
+    flex:0 0 260px;
+  }
+
+  .profile{
+    padding:12px;
+    justify-content:flex-start;
+  }
+
+  .profile-text,
+  .search,
+  .contact-info,
+  .contact .dot,
+  .menu button .nav-label{
+    display:block;
+  }
+
+  .contact{
+    justify-content:flex-start;
+    padding:10px;
+  }
+
+  .menu button{
+    text-align:left;
+    padding:12px;
+    font-size:18px;
+  }
+
+  .chat-header{
+    padding:10px;
+  }
+
+  .header-right .pill{
+    display:none;
+  }
+
+  .messages{
+    padding:14px;
+  }
+
+  .bubble{
+    max-width:85%;
+  }
+
+  .analytics{
+    padding:16px;
+  }
+
+  .stats{
+    grid-template-columns:1fr 1fr;
+  }
+
+  .stat{
+    padding:13px;
+  }
+
+  .stat strong{
+    font-size:23px;
+  }
+
+  .auth-box{
+    padding:25px;
+  }
+}
+
+</style>
+</head>
+<body>
+<section id="loginPage" class="auth-page">
+ <div class="auth-box"><div class="logo"><div class="logo-icon">💬</div><h1>ChatConnect</h1><p>Real-time chat application</p></div>
+ <h2>Welcome back 👋</h2>
+ 
+<form id="loginForm" onsubmit="loginSubmit(event)">
+    <div class="field">
+        <label>Email</label>
+        <input
+            id="loginEmail"
+            type="email"
+            required
+            placeholder="you@example.com"
+        >
+    </div>
+
+    <div class="field">
+        <label>Password</label>
+        <input
+            id="loginPassword"
+            type="password"
+            required
+            placeholder="Enter password"
+        >
+    </div>
+
+    <button type="submit" class="primary full">Login</button>
+</form>
+
+ <p id="loginMessage" class="notice"></p><p class="switch">New here? <button class="link" onclick="showRegister()">Create account</button></p>
+ <p class="warning">Demo only: this single-file frontend stores account data in this browser. Do not use a real password. A production app needs a secure backend and hashed passwords.</p></div>
+</section>
+<section id="registerPage" class="auth-page" style="display:none">
+ <div class="auth-box"><div class="logo"><div class="logo-icon">✨</div><h1>ChatConnect</h1><p>Create your account</p></div><h2>Register</h2>
+ <form id="registerForm"><div class="field"><label>Full name</label><input id="registerName" required maxlength="60" placeholder="Your full name"></div><div class="field"><label>Email</label><input id="registerEmail" type="email" required placeholder="you@example.com"></div><div class="field"><label>Password</label><input id="registerPassword" type="password" required minlength="4" placeholder="At least 4 characters"></div><div class="field"><label>Confirm password</label><input id="confirmPassword" type="password" required placeholder="Repeat password"></div><button class="primary full">Create account</button></form>
+ <p id="registerMessage" class="notice"></p><p class="switch">Already registered? <button class="link" onclick="showLogin()">Login</button></p></div>
+</section>
+<div id="app" class="app">
+ <aside class="sidebar">
+  <div class="profile"><div id="profileAvatar" class="avatar big">S</div><div class="profile-text"><b id="profileName">User</b><p class="muted">● Available</p></div></div>
+   <div class="search">
+    <input id="searchInput" placeholder="🔎 Search people..." oninput="searchContacts()">
+    <button onclick="showCreateGroupModal()" style="width:100%;margin-top:8px;">+ Create Group</button>
+</div>
+  <div id="contacts" class="contacts"></div>
+  <nav class="menu">
+   <button onclick="showChat()">💬 <span class="nav-label">Chats</span></button>
+   <button onclick="showAnalytics()">📊 <span class="nav-label">Analytics</span></button>
+   <button onclick="openSettings('profile')">⚙️ <span class="nav-label">Settings</span></button>
+   <button onclick="logout()" class="logout">🚪 <span class="nav-label">Logout</span></button>
+  </nav>
+ </aside>
+ <main id="chatMain" class="main">
+  <header class="chat-header"><div class="person"><div id="chatAvatar" class="avatar">A</div><div><h3 id="chatTitle">Anand</h3><p id="chatStatus">Online</p></div></div><div class="header-right"><span id="networkStatus" class="pill">🟢 Internet available</span><button class="icon-btn" onclick="showGroupInfo()" title="Chat information">ℹ️</button></div></header>
+  <section id="messages" class="messages"></section><div id="typing" class="typing">Someone is typing…</div>
+  
+<footer class="composer">
+    <div class="compose-row">
+
+        <button
+            type="button"
+            title="Attach file"
+            onclick="document.getElementById('fileInput').click()">
+            📎
+        </button>
+
+        <input
+            id="fileInput"
+            type="file"
+            hidden
+            onchange="attachFile(this)">
+
+        <button
+            type="button"
+            title="Voice to text"
+            onclick="startVoice()">
+            🎤
+        </button>
+
+        <div class="message-entry">
+            <div id="filePreview" style="display:none;"></div>
+
+            <input
+                id="messageInput"
+                type="text"
+                placeholder="Type a message…"
+                oninput="showTyping()"
+                onkeydown="if(event.key==='Enter')sendMessage()">
+        </div>
+
+        <button
+            class="send"
+            type="button"
+            onclick="sendMessage()">
+            ➤
+        </button>
+
+    </div>
+
+    <div class="translate-row">
+        🌐 Translate preview
+        <select id="language">
+            <option>English</option>
+            <option>Kannada</option>
+            <option>Hindi</option>
+        </select>
+
+        <button onclick="translateMessage()">Translate</button>
+
+        <span>Translation needs an API for real translations.</span>
+    </div>
+</footer>
+ <main id="analyticsPage" class="analytics"><h1>Analytics Dashboard</h1><p class="sub">Local demo statistics from this browser</p><section class="stats"><div class="stat"><h3>Contacts / Groups</h3><strong id="totalUsers">10</strong></div><div class="stat"><h3>Messages sent</h3><strong id="totalMessages">0</strong></div><div class="stat"><h3>Online demo contacts</h3><strong id="activeUsers">0</strong></div><div class="stat"><h3>Pending offline messages</h3><strong id="pendingMessages">0</strong></div></section><section class="chart"><h2>Message activity by day (sample)</h2><div id="sampleBars"></div></section><section class="activity"><h2>Current application status</h2><p id="analyticsNetwork">Network: checking…</p><p id="analyticsOffline">Offline queue: 0 pending messages</p><p>Note: sample chart values and contact availability are demonstration data, not server analytics.</p></section><button class="primary" style="margin-top:18px" onclick="showChat()">← Back to chats</button></main>
+</div>
+<div id="settingsOverlay" class="overlay" onclick="if(event.target===this)closeSettings()"><div class="modal">
+ <div class="modal-head"><h2>⚙️ Settings</h2><button class="close" onclick="closeSettings()">✕</button></div>
+ <div class="tabs"><button data-tab="profile" onclick="setTab('profile')">👤 Profile</button><button data-tab="notifications" onclick="setTab('notifications')">🔔 Notifications</button><button data-tab="privacy" onclick="setTab('privacy')">🔒 Privacy</button><button data-tab="language" onclick="setTab('language')">🌐 Language</button><button data-tab="offline" onclick="setTab('offline')">📱 Offline</button><button data-tab="lan" onclick="setTab('lan')">📡 LAN Mode</button></div>
+ <section id="panel-profile" class="setting-panel"><div class="field"><label>Profile photo</label><div style="display:flex;align-items:center;gap:14px;margin:8px 0 12px"><img id="profilePhotoPreview" alt="Profile photo preview" src="" style="display:none;width:76px;height:76px;border-radius:20px;object-fit:cover;border:2px solid #ddd"><div id="profilePhotoFallback" class="avatar big" style="width:76px;height:76px;font-size:26px">U</div><div><input id="profilePhotoInput" type="file" accept="image/*" onchange="previewProfilePhoto(event)" style="max-width:100%;padding:8px"><small style="display:block;color:#64748b;margin-top:5px">Choose a photo from your device (JPG, PNG, WEBP).</small><button type="button" class="secondary" style="margin-top:7px" onclick="removeProfilePhoto()">Remove photo</button></div></div></div><div class="field"><label>Display name</label><input id="settingName" maxlength="60" placeholder="Your name"></div><div class="field"><label>Email (read-only in this demo)</label><input id="settingEmail" disabled></div><div class="field"><label>Profile status</label><select id="profileStatus"><option>Available</option><option>Busy</option><option>Away</option></select></div><button class="primary" onclick="saveProfile()">Save profile</button></section>
+ <section id="panel-notifications" class="setting-panel"><div class="setting-row"><div><p><b>Desktop notification preference</b></p><small>Remember your preference in this browser.</small></div><input id="notifyToggle" class="toggle" type="checkbox"></div><div class="setting-row"><div><p><b>Message sound preference</b></p><small>Preference only; this demo does not play a sound.</small></div><input id="soundToggle" class="toggle" type="checkbox"></div><div class="status-box" id="notificationStatus">Notifications are not configured.</div><button class="primary" onclick="saveNotifications()">Save notification settings</button><button class="secondary" onclick="requestNotificationPermission()">Request browser permission</button></section>
+ <section id="panel-privacy" class="setting-panel"><div class="setting-row"><div><p><b>Show online status</b></p><small>Controls the status shown in this demo UI.</small></div><input id="privacyOnline" class="toggle" type="checkbox" checked></div><div class="setting-row"><div><p><b>Read receipt preference</b></p><small>Visual preference only; no remote delivery exists.</small></div><input id="privacyReceipts" class="toggle" type="checkbox" checked></div><div class="setting-row"><div><p><b>Hide message previews</b></p><small>Does not encrypt or protect locally stored messages.</small></div><input id="privacyPreview" class="toggle" type="checkbox"></div><button class="primary" onclick="savePrivacy()">Save privacy settings</button><div class="warning">Privacy settings in this frontend are UI preferences only. Real privacy/security requires backend authorization, secure transport, and appropriate storage.</div></section>
+ <section id="panel-language" class="setting-panel"><div class="field"><label>Application language preference</label><select id="appLanguage"><option value="English">English</option><option value="Kannada">Kannada</option><option value="Hindi">Hindi</option></select></div><button class="primary" onclick="saveLanguage()">Save language</button><div class="status-box" id="languageStatus">Choose a preferred language.</div><small>Changing this preference does not automatically translate every screen.</small></section>
+ <section id="panel-offline" class="setting-panel"><div class="setting-row"><div><p><b>Offline queue</b></p><small>Queue outgoing messages in this browser when offline.</small></div><input id="offlineToggle" class="toggle" type="checkbox" checked></div><div class="status-box" id="offlineStatus">Checking network…</div><button class="primary" onclick="saveOfflineSettings()">Save offline preference</button><button class="secondary" onclick="viewOfflineQueue()">View queued messages</button><button class="secondary" onclick="clearOfflineQueue()">Clear queue</button><div class="warning">Queue is stored in localStorage. This is not automatic cross-device sync. The demo cannot send queued messages to another user.</div></section>
+ <section id="panel-lan" class="setting-panel"><div class="setting-row"><div><p><b>LAN mode preference</b></p><small>Enable this to show that LAN mode is desired.</small></div><input id="lanToggle" class="toggle" type="checkbox"></div><div class="status-box" id="lanStatus">LAN mode is not connected.</div><button class="primary" onclick="saveLanSettings()">Save LAN preference</button><button class="secondary" onclick="checkLanStatus()">Check LAN status</button><div class="warning">A browser-only HTML file cannot discover peers or deliver messages over a LAN by itself. Actual LAN chat requires a server running on the local network (for example Node.js + Socket.IO) and users connecting to that server's LAN address.</div></section>
+ <div class="modal-actions"><button class="secondary" onclick="closeSettings()">Close</button></div>
+</div></div>
+<!-- Create Group Modal -->
+<div id="createGroupOverlay" class="overlay" onclick="if(event.target===this)closeCreateGroupModal()">
+    <div class="modal">
+        <div class="modal-head">
+            <h2>👥 Create Group</h2>
+            <button class="close" onclick="closeCreateGroupModal()">✕</button>
+        </div>
+
+        <div class="field">
+            <label>Group name</label>
+            <input id="groupNameInput" type="text" placeholder="Enter group name">
+        </div>
+
+        <div class="field">
+            <label>Group description</label>
+            <input id="groupDescriptionInput" type="text" placeholder="Optional description">
+        </div>
+
+        <div class="field">
+            <label>Select members</label>
+            <div id="groupMembersList"></div>
+        </div>
+
+        <div class="modal-actions">
+            <button class="secondary" onclick="closeCreateGroupModal()">Cancel</button>
+            <button class="primary" onclick="createGroup()">Create Group</button>
+        </div>
+    </div>
+</div>
+<div id="toast" class="toast"></div>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script src="http://localhost:5000/socket.io/socket.io.js"></script>
+<script>
+"use strict";
+
+/* =========================================
+   1. CONFIGURATION AND BASIC HELPERS
+========================================= */
+
+const API_BASE = "http://localhost:5000";
+
+const $ = id => document.getElementById(id);
+
+const getJSON = (key, fallback) => {
+    try {
+        const value = localStorage.getItem(key);
+        return value === null ? fallback : JSON.parse(value);
+    } catch {
+        return fallback;
+    }
+};
+
+const setJSON = (key, value) => {
+    localStorage.setItem(key, JSON.stringify(value));
+};
+
+const getToken = () => localStorage.getItem("chatToken");
+
+const getUser = () => getJSON("chatUser", null);
+
+let currentChat = "Anand";
+let typingTimer = null;
+let typingDisplayTimer = null;
+let toastTimer = null;
+let chatSocket = null;
+let currentReceiverId = null;
+let onlineUsers = new Set();
+let unreadMessages = {};
+let lastMessages = {};
+
+const seedContacts = [
+    {name:"Anand",status:"Online",group:false,preview:"Hey! How are you?"},
+    {name:"Nanditha",status:"Offline",group:false,preview:"I'll reply later"},
+    {name:"Rahul",status:"Online",group:false,preview:"Project update?"},
+    {name:"MCA Project Group",status:"5 members",group:true,preview:"Project discussion at 4 PM"},
+    {name:"Priya",status:"Online",group:false,preview:"Shared the notes"},
+    {name:"Swaroop",status:"Offline",group:false,preview:"See you in class"},
+    {name:"Shamath",status:"Online",group:false,preview:"Uploaded the file"},
+    {name:"Shreyas",status:"Offline",group:false,preview:"Thanks!"},
+    {name:"Meghana",status:"Online",group:false,preview:"Good morning"},
+    {name:"Kiran",status:"Offline",group:false,preview:"Call me when free"}
+];
+
+function toast(message) {
+    $("toast").textContent = message;
+    $("toast").style.display = "block";
+
+    clearTimeout(toastTimer);
+
+    toastTimer = setTimeout(() => {
+        $("toast").style.display = "none";
+    }, 3000);
+}
+
+function showLogin() {
+    $("loginPage").style.display = "flex";
+    $("registerPage").style.display = "none";
+    $("app").style.display = "none";
+}
+
+function showRegister() {
+    $("loginPage").style.display = "none";
+    $("registerPage").style.display = "flex";
+    $("app").style.display = "none";
+}
+/* =========================================
+   2. BACKEND REGISTRATION
+========================================= */
+
+async function registerSubmit(event) {
+    event.preventDefault();
+
+    const name = $("registerName").value.trim();
+    const email = $("registerEmail").value.trim().toLowerCase();
+    const password = $("registerPassword").value;
+    const confirmPassword = $("confirmPassword").value;
+
+    $("registerMessage").style.color = "#dc2626";
+
+    if (!name || !email || !password) {
+        $("registerMessage").textContent = "Please fill in all fields.";
+        return;
+    }
+
+    if (password.length < 6) {
+        $("registerMessage").textContent =
+            "Password must contain at least 6 characters.";
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        $("registerMessage").textContent = "Passwords do not match.";
+        return;
+    }
+
+    const button = $("registerForm").querySelector("button[type='submit'], button:not([type])");
+    button.disabled = true;
+    button.textContent = "Creating account...";
+
+    try {
+        const response = await fetch(API_BASE + "/api/auth/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                name: name,
+                email: email,
+                password: password
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Registration failed.");
+        }
+
+        if (!result.token || !result.user) {
+            throw new Error(
+                "Registration response is missing the token or user. Check your backend response."
+            );
+        }
+
+        localStorage.setItem("chatToken", result.token);
+        setJSON("chatUser", result.user);
+        localStorage.setItem("loggedIn", "true");
+
+        $("registerMessage").style.color = "#16a34a";
+        $("registerMessage").textContent = "Registration successful!";
+
+        enterApp();
+
+        toast("Account created successfully.");
+
+    } catch (error) {
+        $("registerMessage").textContent = error.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "Create account";
+    }
+}
+
+/* =========================================
+   3. BACKEND LOGIN
+========================================= */
+
+async function loginSubmit(event) {
+    event.preventDefault();
+
+    const email = $("loginEmail").value.trim().toLowerCase();
+    const password = $("loginPassword").value;
+
+    $("loginMessage").style.color = "#dc2626";
+
+    if (!email || !password) {
+        $("loginMessage").textContent = "Enter your email and password.";
+        return;
+    }
+
+    const button = $("loginForm").querySelector("button");
+    button.disabled = true;
+    button.textContent = "Logging in...";
+
+    try {
+        const response = await fetch(API_BASE + "/api/auth/login", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                email: email,
+                password: password
+            })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Login failed.");
+        }
+
+        if (!result.token || !result.user) {
+            throw new Error(
+                "Login response is missing the token or user. Check your backend response."
+            );
+        }
+
+        localStorage.setItem("chatToken", result.token);
+        setJSON("chatUser", result.user);
+        localStorage.setItem("loggedIn", "true");
+
+        $("loginMessage").textContent = "";
+
+        enterApp();
+
+        toast("Login successful.");
+
+    } catch (error) {
+        $("loginMessage").textContent = error.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "Login";
+    }
+}
+
+
+/* =========================================
+   4. ENTER APPLICATION AND LOGOUT
+========================================= */
+// ==========================================
+// SOCKET CONNECTION
+// ==========================================
+function connectChatSocket() {
+    const token = getToken();
+
+    if (!token) {
+        console.error("No authentication token found.");
+        return;
+    }
+if (chatSocket) {
+    if (chatSocket.connected) {
+        return; // Already connected; don't create another socket
+    }
+}
+    chatSocket = io("http://localhost:5000", {
+        auth: { token: token }
+    });
+
+    chatSocket.on("connect", () => {
+        console.log("ChatConnect Socket.IO connected:", chatSocket.id);
+    });
+    // Receive the list of users who are currently online
+chatSocket.on("presence:list", (users) => {
+    console.log("Online users list:", users);
+
+    onlineUsers.clear();
+
+    if (Array.isArray(users)) {
+        users.forEach(userId => {
+            onlineUsers.add(String(userId));
+        });
+    }
+
+    renderContacts();
+});
+
+    chatSocket.on("connect_error", (error) => {
+        console.error("Socket connection error:", error.message);
+    });
+
+    // Receive new messages
+chatSocket.on("message:new", (message) => {
+    console.log("New message received:", message);
+    const senderIdForOrder =
+    message.sender?._id ||
+    message.sender?.id ||
+    message.sender;
+
+lastMessages[String(senderIdForOrder)] = message;
+
+    const senderId =
+        message.sender?._id ||
+        message.sender?.id ||
+        message.sender;
+
+    const myUserId = getUser()?._id || getUser()?.id;
+
+    // Ignore messages sent by myself
+    if (String(senderId) === String(myUserId)) return;
+
+    // If sender's chat is currently open
+    if (String(senderId) === String(currentReceiverId)) {
+        displayMessage(message);
+
+        // Mark message as read
+        if (chatSocket && chatSocket.connected) {
+            chatSocket.emit("message:read", { senderId: senderId });
+        }
+    } else {
+        // Increase unread count
+        unreadMessages[senderId] =
+            (unreadMessages[senderId] || 0) + 1;
+    }
+
+    // Refresh contacts to show latest message and unread count
+    renderContacts();
+});
+    // Typing indicator
+    
+ // Typing indicator
+ // ==========================================
+// TYPING INDICATOR
+// ==========================================
+chatSocket.on("typing", (data) => {
+    console.log("Typing event received:", data);
+
+    const typingElement = document.getElementById("typing");
+
+    if (!typingElement || !data) return;
+
+    // Only show typing when the selected contact is typing
+    if (String(data.userId) !== String(currentReceiverId)) {
+        return;
+    }
+
+    clearTimeout(typingDisplayTimer);
+
+    if (data.isTyping === true) {
+        typingElement.textContent = "Typing...";
+        typingElement.style.display = "block";
+
+        typingDisplayTimer = setTimeout(() => {
+            typingElement.style.display = "none";
+        }, 2500);
+    } else {
+        typingElement.style.display = "none";
+    }
+});
+
+
+    // Receive read receipts
+    chatSocket.on("message:read", (data) => {
+        console.log("Read receipt received:", data);
+
+        if (!data || !data.ids) return;
+
+        data.ids.forEach(id => {
+            const bubble = document.querySelector(
+                `[data-message-id="${id}"]`
+            );
+
+            if (bubble) {
+                const receipt = bubble.querySelector(".message-receipt");
+
+                if (receipt) {
+                    receipt.textContent = "✓✓ Read";
+                    receipt.style.color = "#2596be";
+                }
+            }
+        });
+    });
+
+   // Online/offline updates
+chatSocket.on("presence:update", (data) => {
+    console.log("Presence update:", JSON.stringify(data));
+
+    if (!data || !data.userId) return;
+
+    if (data.status === "online") {
+        onlineUsers.add(String(data.userId));
+    } else if (data.status === "offline") {
+        onlineUsers.delete(String(data.userId));
+    }
+
+    renderContacts();
+});
+    // Initial socket information
+    chatSocket.on("ready", (data) => {
+        console.log("ChatConnect ready:", data);
+        console.log("Online users:", data.online);
+        renderContacts();
+    });
+}
+
+/* =========================================
+   5. PROFILE
+========================================= */
+
+function loadUser() {
+    const user = getUser();
+
+    if (!user) return;
+
+    $("profileName").textContent = user.name || "User";
+
+    const photo = user.profilePhoto ||
+        getJSON("cc_profilePhoto", "");
+
+    const avatar = $("profileAvatar");
+
+    if (photo) {
+        avatar.textContent = "";
+        avatar.style.backgroundImage = `url("${photo}")`;
+        avatar.style.backgroundSize = "cover";
+        avatar.style.backgroundPosition = "center";
+        avatar.style.color = "transparent";
+    } else {
+        avatar.style.backgroundImage = "";
+        avatar.style.color = "white";
+        avatar.textContent = (user.name || "U").charAt(0).toUpperCase();
+    }
+
+    const settings = getJSON("cc_profile", {status:"Available"});
+    $("profileName").title = settings.status || "Available";
+
+    const preview = $("profilePhotoPreview");
+    const fallback = $("profilePhotoFallback");
+
+    if (preview && fallback) {
+        if (photo) {
+            preview.src = photo;
+            preview.style.display = "block";
+            fallback.style.display = "none";
+        } else {
+            preview.removeAttribute("src");
+            preview.style.display = "none";
+            fallback.style.display = "grid";
+            fallback.textContent =
+                (user.name || "U").charAt(0).toUpperCase();
+        }
+    }
+}
+/* =========================================
+   6. REAL CONTACTS AND CHAT DISPLAY
+========================================= */
+
+async function renderContacts() {
+    const root = $("contacts");
+    root.innerHTML = "";
+
+    try {
+        const response = await fetch(`${API_BASE}/api/users`, {
+    method: "GET",
+    cache: "no-store",
+    headers: {
+        "Authorization": `Bearer ${getToken()}`,
+        "Cache-Control": "no-cache"
+    }
+});
+
+        if (!response.ok) {
+            throw new Error("Could not load contacts");
+        }
+
+        const data = await response.json();
+        console.log("CHAT HISTORY DATA:", data);
+        console.log("FILE UPLOAD RESPONSE:", data);
+        const contactList = Array.isArray(data) ? data : (data.users || []);
+
+contactList.sort((a, b) => {
+    const idA = String(a.id || a._id);
+    const idB = String(b.id || b._id);
+
+    const timeA = lastMessages[idA]?.createdAt
+        ? new Date(lastMessages[idA].createdAt).getTime()
+        : 0;
+
+    const timeB = lastMessages[idB]?.createdAt
+        ? new Date(lastMessages[idB].createdAt).getTime()
+        : 0;
+
+    return timeB - timeA;
+});
+
+        if (!contactList.length) {
+            root.textContent = "No registered users found.";
+            return;
+        }
+
+        contactList.forEach(user => {
+            const userId = user.id || user._id;
+            const myId = getUser()?._id || getUser()?.id;
+
+            if (!userId || String(userId) === String(myId)) return;
+
+            const element = document.createElement("div");
+            element.className = "contact";
+            element.dataset.userId = userId;
+
+           const avatar = document.createElement("div");
+avatar.className = "avatar";
+
+if (user.profilePicture) {
+    const img = document.createElement("img");
+    img.src = user.profilePicture;
+    img.alt = user.name || "Profile";
+    img.style.width = "100%";
+    img.style.height = "100%";
+    img.style.objectFit = "cover";
+    img.style.borderRadius = "50%";
+    avatar.appendChild(img);
+} else {
+    avatar.textContent = (user.name || "U").charAt(0).toUpperCase();
+}
+
+            const info = document.createElement("div");
+            info.className = "contact-info";
+
+            const name = document.createElement("b");
+            name.textContent = user.name || "Unknown";
+
+            const preview = document.createElement("small");
+           const isOnline = onlineUsers.has(String(userId)) || user.online === true;
+preview.textContent = isOnline ? "Online" : "Offline";
+            const unread = document.createElement("span");
+unread.textContent = unreadMessages[String(userId)] > 0
+    ? String(unreadMessages[String(userId)])
+    : "";
+
+unread.style.background = unread.textContent ? "#e74c3c" : "transparent";
+unread.style.color = "white";
+unread.style.borderRadius = "50%";
+unread.style.padding = "3px 8px";
+unread.style.marginLeft = "8px";
+
+info.append(name, preview, unread);
+            element.append(avatar, info);
+
+            element.onclick = () => {
+                currentReceiverId = userId;
+                unreadMessages[userId] = 0;
+
+                document.querySelectorAll(".contact").forEach(c => c.classList.remove("active"));
+                element.classList.add("active");
+
+                openPrivateChat(user.name || "User", isOnline ? "Online" : "Offline");
+            };
+
+            root.appendChild(element);
+        });
+
+    } catch (error) {
+        console.error("Contact loading error:", error);
+        root.textContent = "Unable to load contacts.";
+    }
+}
+
+/* =========================================
+   7. REAL MESSAGE DISPLAY
+====================================== */
+
+function displayMessage(message) {
+    const root = $("messages");
+
+    if (!root || !message) return;
+
+    const senderId =
+        message.sender?._id ||
+        message.sender?.id ||
+        message.sender;
+
+    const myUserId =
+        getUser()?._id ||
+        getUser()?.id;
+
+    const isSent = String(senderId) === String(myUserId);
+
+    const bubble = document.createElement("div");
+    bubble.className = "bubble " + (isSent ? "sent" : "received");
+
+    // Message ID
+    const messageId = message._id || message.id;
+    if (messageId) {
+        bubble.dataset.messageId = String(messageId);
+        if (root.querySelector(`[data-message-id="${String(messageId)}"]`)) return;
+    }
+
+    // Text
+    // Text
+const messageText = message.content || message.text || "";
+
+if (messageText) {
+    const text = document.createElement("div");
+    text.textContent = messageText;
+    bubble.appendChild(text);
+}
+
+    // File
+    if (message.file) {
+        const file = message.file;
+        const fileBox = document.createElement("div");
+
+        fileBox.style.margin = "8px 0";
+        fileBox.style.padding = "10px";
+        fileBox.style.border = "1px solid #ddd";
+        fileBox.style.borderRadius = "10px";
+
+        const fileName = file.name || "Uploaded file";
+
+        const fileUrl = file.url
+            ? (file.url.startsWith("http") ? file.url : API_BASE + file.url)
+            : null;
+
+        if (fileUrl && file.mime && file.mime.startsWith("image/")) {
+            const image = document.createElement("img");
+            image.src = fileUrl;
+            image.alt = fileName;
+            image.style.maxWidth = "220px";
+            image.style.maxHeight = "220px";
+            image.style.display = "block";
+            image.style.borderRadius = "8px";
+            image.style.marginBottom = "8px";
+            fileBox.appendChild(image);
+        }
+
+        if (fileUrl) {
+            const link = document.createElement("a");
+            link.href = fileUrl;
+            link.target = "_blank";
+            link.rel = "noopener noreferrer";
+            link.textContent = "📎 " + fileName;
+            link.style.display = "block";
+            link.style.wordBreak = "break-word";
+            link.style.color = "inherit";
+            link.style.textDecoration = "underline";
+            fileBox.appendChild(link);
+        } else {
+            fileBox.textContent = "📎 " + fileName;
+        }
+
+        bubble.appendChild(fileBox);
+    }
+
+    // Timestamp
+    const time = document.createElement("small");
+    time.textContent = message.createdAt
+        ? new Date(message.createdAt).toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit"
+        })
+        : new Date().toLocaleTimeString([], {
+            hour: "2-digit",
+            minute: "2-digit"
+        });
+
+    bubble.appendChild(time);
+
+    // Receipt for sent messages
+    if (isSent) {
+        const receipt = document.createElement("small");
+        receipt.className = "message-receipt";
+
+        if (message.status === "read") {
+            receipt.textContent = "✓✓ Read";
+            receipt.style.color = "#2596be";
+        } else if (message.status === "delivered") {
+            receipt.textContent = "✓✓ Delivered";
+        } else {
+            receipt.textContent = "✓ Sent";
+        }
+
+        receipt.style.display = "block";
+        receipt.style.marginTop = "4px";
+        bubble.appendChild(receipt);
+    }
+
+    root.appendChild(bubble);
+    root.scrollTop = root.scrollHeight;
+}
+/* =========================================
+   8. LOAD REAL CHAT HISTORY
+========================================= */
+
+async function loadChatHistory(userId) {
+    const root = $("messages");
+    root.classList.add("chat-message-list");
+    root.innerHTML = "Loading messages...";
+
+    try {
+        const response = await fetch(
+            `${API_BASE}/api/messages/private/${userId}`,
+            {
+                method: "GET",
+                headers: {
+                    Authorization: `Bearer ${getToken()}`
+                },
+                cache: "no-store"
+            }
+        );
+
+        const data = await response.json();
+
+        console.log("History API response:", response.status, data);
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "Could not load chat history."
+            );
+        }
+
+        // Display messages returned by the backend
+        const messages = data.messages || [];
+
+        root.innerHTML = "";
+
+        if (messages.length === 0) {
+            root.innerHTML = "No messages yet. Start chatting!";
+            return;
+        }
+
+       
+messages.forEach(message => {
+    const isSentByMe =
+        String(message.sender?._id || message.sender) ===
+        String(getUser()?._id || getUser()?.id);
+
+    const messageDiv = document.createElement("div");
+
+    messageDiv.className = isSentByMe
+        ? "bubble sent"
+        : "bubble received";
+
+    // Display text message
+    if (message.text) {
+        const textDiv = document.createElement("div");
+        textDiv.className = "message-text";
+        textDiv.textContent = message.text;
+
+        messageDiv.appendChild(textDiv);
+    }
+
+    // Display attached file
+    if (message.file && message.file.url) {
+        const fileLink = document.createElement("a");
+
+        fileLink.href = `${API_BASE}${message.file.url}`;
+        fileLink.textContent = "📎 " + message.file.name;
+        fileLink.className = "file-message-link";
+        fileLink.target = "_blank";
+        fileLink.rel = "noopener noreferrer";
+
+        messageDiv.appendChild(fileLink);
+    }
+
+    // Add message to chat
+    root.appendChild(messageDiv);
+});
+
+
+    } catch (error) {
+        console.error("History loading error:", error);
+        root.innerHTML = "Unable to load messages.";
+    }
+}
+
+
+/* =========================================
+   9. OPEN PRIVATE CHAT
+========================================= */
+
+async function openPrivateChat(name, status = "Online") {
+    currentChat = name;
+
+    $("chatTitle").textContent = name;
+    $("chatStatus").textContent = status;
+
+    $("chatAvatar").textContent = name.charAt(0).toUpperCase();
+
+    if (!currentReceiverId) {
+        $("messages").innerHTML = "";
+        return;
+    }
+
+    await loadChatHistory(currentReceiverId);
+
+    if (chatSocket && chatSocket.connected) {
+        chatSocket.emit("message:read", { from: currentReceiverId }, (result) => {
+            console.log("Messages marked as read:", result);
+        });
+    }
+}
+/* =========================================
+   11. CHAT INFORMATION AND NAVIGATION
+========================================= */
+
+async function sendMessage() {
+    const input = document.getElementById("messageInput");
+    
+
+    if (!input) {
+        console.error("messageInput not found");
+        return;
+    }
+
+    // First: check whether a file is selected
+    if (selectedChatFile) {
+        await sendSelectedFile();
+        return;
+    }
+
+    // Then: check for text
+    const text = input.value.trim();
+
+    if (!text) {
+        toast("Type a message first.");
+        return;
+    }
+
+    // Check selected contact
+    if (!currentReceiverId) {
+        toast("Please select a contact first.");
+        return;
+    }
+
+    const token = getToken();
+
+    if (!token) {
+        toast("Please login again.");
+        return;
+    }
+
+    try {
+        const response = await fetch(`${API_BASE}/api/messages`, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
+            },
+            body: JSON.stringify({
+                to: currentReceiverId,
+                text: text,
+                messageType: "text"
+            })
+        });
+
+        const data = await response.json().catch(() => ({}));
+
+        if (!response.ok) {
+            throw new Error(
+                data.message ||
+                data.error ||
+                `Failed to send message (${response.status})`
+            );
+        }
+
+        const message = data.message || data;
+
+        if (typeof displayMessage === "function") {
+            displayMessage(message);
+        }
+
+        input.value = "";
+
+    } catch (error) {
+        console.error("Send message error:", error);
+        toast(error.message || "Message could not be sent.");
+    }
+}
+
+/* =========================================
+   12. NETWORK STATUS
+========================================= */
+
+function updateNetworkStatus() {
+    const online = navigator.onLine;
+
+    $("networkStatus").textContent = online
+        ? "🟢 Internet available"
+        : "🔴 Offline";
+
+    $("networkStatus").classList.toggle("offline", !online);
+
+    const queue = getJSON("offlineMessages", []);
+
+    if ($("offlineStatus")) {
+        $("offlineStatus").textContent =
+            (online ? "Internet available." : "Browser reports offline.") +
+            " " + queue.length + " message(s) queued locally.";
+    }
+
+    if ($("lanStatus")) {
+        $("lanStatus").textContent = getJSON("cc_lan", false)
+            ? "LAN preference enabled; no LAN server is connected."
+            : "LAN preference is disabled.";
+    }
+
+    renderAnalytics();
+}
+
+/* =========================================
+   13. ANALYTICS DASHBOARD
+========================================= */
+
+function renderAnalytics() {
+    if (!$("totalMessages")) return;
+
+    $("totalMessages").textContent =
+        localStorage.getItem("messageCount") || "0";
+
+    $("totalUsers").textContent = seedContacts.length;
+
+    $("activeUsers").textContent =
+        seedContacts.filter(contact =>
+            contact.status === "Online"
+        ).length;
+
+    const queue = getJSON("offlineMessages", []);
+
+    $("pendingMessages").textContent = queue.length;
+
+    $("analyticsNetwork").textContent =
+        "Network: " + (navigator.onLine ? "online" : "offline");
+
+    $("analyticsOffline").textContent =
+        "Offline queue: " + queue.length + " pending messages";
+
+    $("sampleBars").innerHTML = "";
+
+    const sampleData = [
+        ["Monday",45],
+        ["Tuesday",65],
+        ["Wednesday",80],
+        ["Thursday",70],
+        ["Friday",90]
+    ];
+
+    sampleData.forEach(([day, value]) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "bar";
+
+        const label = document.createElement("label");
+        label.textContent = day;
+
+        const background = document.createElement("div");
+        background.className = "bar-bg";
+
+        const fill = document.createElement("div");
+        fill.className = "bar-fill";
+        fill.style.width = value + "%";
+        fill.textContent = value;
+
+        background.append(fill);
+        wrapper.append(label, background);
+
+        $("sampleBars").append(wrapper);
+    });
+}
+
+/* =========================================
+   14. SETTINGS
+========================================= */
+
+function openSettings(tab = "profile") {
+    const user = getUser() || {};
+
+    $("settingName").value = user.name || "";
+    $("settingEmail").value = user.email || "";
+
+    loadUser();
+
+    $("profileStatus").value =
+        getJSON("cc_profile", {status:"Available"}).status ||
+        "Available";
+
+    const notifications = getJSON("cc_notifications", {
+        desktop:false,
+        sound:false
+    });
+
+    $("notifyToggle").checked = !!notifications.desktop;
+    $("soundToggle").checked = !!notifications.sound;
+
+    const privacy = getJSON("cc_privacy", {
+        online:true,
+        receipts:true,
+        preview:false
+    });
+
+    $("privacyOnline").checked = !!privacy.online;
+    $("privacyReceipts").checked = !!privacy.receipts;
+    $("privacyPreview").checked = !!privacy.preview;
+
+    $("appLanguage").value = getJSON("cc_language", "English");
+    $("offlineToggle").checked = getJSON("cc_offline", true);
+    $("lanToggle").checked = getJSON("cc_lan", false);
+
+    refreshSettingStatuses();
+
+    $("settingsOverlay").style.display = "flex";
+
+    setTab(tab);
+}
+
+function closeSettings() {
+    $("settingsOverlay").style.display = "none";
+}
+
+function setTab(tab) {
+    document.querySelectorAll(".tabs button").forEach(button => {
+        button.classList.toggle(
+            "active",
+            button.dataset.tab === tab
+        );
+    });
+
+    document.querySelectorAll(".setting-panel").forEach(panel => {
+        panel.classList.toggle(
+            "active",
+            panel.id === "panel-" + tab
+        );
+    });
+
+    refreshSettingStatuses();
+}
+
+/* =========================================
+   15. PROFILE PHOTO
+========================================= */
+
+function previewProfilePhoto(event) {
+    const file = event.target.files &&
+        event.target.files[0];
+
+    if (!file) return;
+
+    if (!file.type.startsWith("image/")) {
+        toast("Please select an image file.");
+        event.target.value = "";
+        return;
+    }
+
+    if (file.size > 500 * 1024) {
+        toast("Choose an image smaller than 2 MB.");
+        event.target.value = "";
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+        const data = reader.result;
+
+        const user = getUser() || {};
+        user.profilePicture = data;
+
+        setJSON("chatUser", user);
+        setJSON("cc_profilePhoto", data);
+
+        loadUser();
+
+        toast("Profile photo selected. Save your profile.");
+    };
+
+    reader.onerror = () => {
+        toast("Could not read the image.");
+    };
+
+    reader.readAsDataURL(file);
+}
+
+function removeProfilePhoto() {
+    const user = getUser() || {};
+
+    user.profilePicture = "";
+    user.profilePhoto = "";
+
+    setJSON("chatUser", user);
+    setJSON("cc_profilePhoto", "");
+
+    $("profilePhotoInput").value = "";
+
+    loadUser();
+
+    toast("Profile photo removed.");
+}
+
+async function saveProfile() {
+    const name = $("settingName").value.trim();
+
+    if (!name) {
+        toast("Please enter a display name.");
+        return;
+    }
+
+    const user = getUser();
+
+    if (!user || !getToken()) {
+        toast("Please log in again.");
+        return;
+    }
+
+    try {
+        const profilePicture = getJSON(
+            "cc_profilePhoto",
+            user.profilePicture || user.profilePhoto || ""
+        );
+
+        const response = await fetch(`${API_BASE}/api/auth/me`, {
+            method: "PATCH",
+            headers: {
+                "Content-Type": "application/json",
+                Authorization: `Bearer ${getToken()}`
+            },
+            body: JSON.stringify({
+                name: name,
+                avatar: profilePicture
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Profile update failed");
+        }
+
+        // Update the saved frontend user information
+        const updatedUser = {
+            ...user,
+            name: data.user?.name || name,
+            avatar: data.user?.avatar || profilePicture,
+            profilePicture: data.user?.avatar || profilePicture
+        };
+
+        setJSON("chatUser", updatedUser);
+
+        toast("Profile updated successfully.");
+
+        loadUser();
+        renderContacts();
+
+    } catch (error) {
+        console.error("Profile update error:", error);
+        toast(error.message || "Unable to update profile.");
+    }
+}
+
+/* =========================================
+   16. NOTIFICATION SETTINGS
+========================================= */
+
+function saveNotifications() {
+    setJSON("cc_notifications", {
+        desktop: $("notifyToggle").checked,
+        sound: $("soundToggle").checked
+    });
+
+    refreshSettingStatuses();
+
+    toast("Notification preferences saved.");
+}
+
+async function requestNotificationPermission() {
+    if (!("Notification" in window)) {
+        $("notificationStatus").textContent =
+            "This browser does not support notifications.";
+        return;
+    }
+
+    try {
+        const permission = await Notification.requestPermission();
+
+        $("notificationStatus").textContent =
+            "Browser notification permission: " + permission;
+
+        toast("Permission result: " + permission);
+
+    } catch {
+        toast("Could not request notification permission.");
+    }
+}
+
+/* =========================================
+   17. PRIVACY SETTINGS
+========================================= */
+
+function savePrivacy() {
+    setJSON("cc_privacy", {
+        online: $("privacyOnline").checked,
+        receipts: $("privacyReceipts").checked,
+        preview: $("privacyPreview").checked
+    });
+
+    const status = $("privacyOnline").checked
+        ? getJSON("cc_profile", {status:"Available"}).status
+        : "Hidden";
+
+    $("profileName").title = status || "Available";
+
+    refreshSettingStatuses();
+
+    toast("Privacy preferences saved locally.");
+}
+
+/* =========================================
+   18. LANGUAGE SETTINGS
+========================================= */
+
+function saveLanguage() {
+    const language = $("appLanguage").value;
+
+    setJSON("cc_language", language);
+
+    $("languageStatus").textContent =
+        "Saved preferred language: " + language +
+        ". Full interface translation is not included.";
+
+    toast("Language preference saved.");
+}
+
+/* =========================================
+   19. OFFLINE SETTINGS
+========================================= */
+
+function saveOfflineSettings() {
+    setJSON("cc_offline", $("offlineToggle").checked);
+
+    refreshSettingStatuses();
+
+    toast("Offline preference saved.");
+}
+
+function viewOfflineQueue() {
+    const queue = getJSON("offlineMessages", []);
+
+    if (!queue.length) {
+        alert("Offline queue is empty.");
+        return;
+    }
+
+    alert(
+        "Offline queue (" + queue.length + "):\n\n" +
+        queue.map((message, index) =>
+            (index + 1) + ". [" + message.chat + "] " +
+            message.message + " — " + message.status
+        ).join("\n")
+    );
+}
+
+function clearOfflineQueue() {
+    if (confirm("Delete all locally queued messages?")) {
+        setJSON("offlineMessages", []);
+
+        refreshSettingStatuses();
+        renderAnalytics();
+
+        toast("Offline queue cleared.");
+    }
+}
+
+/* =========================================
+   20. LAN SETTINGS
+========================================= */
+
+function saveLanSettings() {
+    setJSON("cc_lan", $("lanToggle").checked);
+
+    refreshSettingStatuses();
+
+    toast("LAN preference saved. No LAN connection was created.");
+}
+
+function checkLanStatus() {
+    refreshSettingStatuses();
+
+    toast(
+        getJSON("cc_lan", false)
+            ? "Preference enabled. LAN server is not connected."
+            : "LAN preference is disabled."
+    );
+}
+
+/* =========================================
+   21. REFRESH SETTINGS INFORMATION
+========================================= */
+
+function refreshSettingStatuses() {
+    const notifications = getJSON("cc_notifications", {
+        desktop:false,
+        sound:false
+    });
+
+    if ($("notificationStatus")) {
+        $("notificationStatus").textContent =
+            "Desktop: " + (notifications.desktop ? "On" : "Off") +
+            " · Sound: " + (notifications.sound ? "On" : "Off") +
+            ("Notification" in window
+                ? " · Browser permission: " + Notification.permission
+                : " · Notifications unsupported");
+    }
+
+    if ($("languageStatus")) {
+        $("languageStatus").textContent =
+            "Preferred language: " +
+            getJSON("cc_language", "English");
+    }
+
+    if ($("offlineStatus")) {
+        $("offlineStatus").textContent =
+            (navigator.onLine
+                ? "Internet available."
+                : "Browser reports offline.") +
+            " " + getJSON("offlineMessages", []).length +
+            " message(s) in local queue.";
+    }
+
+    if ($("lanStatus")) {
+        $("lanStatus").textContent =
+            getJSON("cc_lan", false)
+                ? "LAN preference enabled. A local server is still required."
+                : "LAN preference disabled. No LAN server connection is active.";
+    }
+}
+
+/* =========================================
+   22. EVENT LISTENERS AND STARTUP
+========================================= */
+
+function startVoice() {
+    const SpeechRecognition =
+        window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+        toast("Voice input is not supported in this browser.");
+        return;
+    }
+
+    const recognition = new SpeechRecognition();
+
+    recognition.lang = $("language").value === "Kannada" ? "kn-IN" :
+                      $("language").value === "Hindi" ? "hi-IN" : "en-IN";
+
+    recognition.interimResults = false;
+    recognition.continuous = false;
+
+    recognition.onstart = () => {
+        toast("Listening... speak now");
+        console.log("Voice recognition started");
+    };
+
+    recognition.onresult = event => {
+        $("messageInput").value = event.results[0][0].transcript;
+    };
+
+    recognition.onerror = event => {
+        console.error("Speech recognition error:", event.error);
+        if (event.error !== "aborted") {
+            toast("Voice input error: " + event.error);
+        }
+    };
+
+    recognition.onend = () => {
+        console.log("Voice recognition ended");
+    };
+
+    try {
+        recognition.start();
+    } catch (error) {
+        console.error("Voice start failed:", error);
+        toast("Unable to start voice input.");
+    }
+}
+async function translateMessage() {
+    const text = $("messageInput").value.trim();
+
+    if (!text) {
+        toast("Type a message to translate first.");
+        return;
+    }
+
+    const languageName = $("language").value;
+
+    const languageCodes = {
+        English: "en",
+        Kannada: "kn",
+        Hindi: "hi",
+        Tamil: "ta",
+        Telugu: "te",
+        Malayalam: "ml",
+        Marathi: "mr",
+        Bengali: "bn",
+        Gujarati: "gu",
+        Punjabi: "pa",
+        Urdu: "ur",
+        Spanish: "es",
+        French: "fr",
+        German: "de",
+        Arabic: "ar",
+        Chinese: "zh",
+        Japanese: "ja",
+        Russian: "ru"
+    };
+
+    const target = languageCodes[languageName] || "en";
+
+    try {
+        toast("Translating...");
+
+        const response = await fetch("http://localhost:5000/api/translate", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + getToken()
+            },
+            body: JSON.stringify({
+                text: text,
+                target: target,
+                source: "auto"
+            })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(data.message || "Translation failed");
+        }
+
+        $("messageInput").value = data.translatedText;
+        toast("Translation completed!");
+
+    } catch (error) {
+        console.error("Translation error:", error);
+        toast("Translation failed: " + error.message);
+    }
+}
+$("loginForm").addEventListener("submit", loginSubmit);
+$("registerForm").addEventListener("submit", registerSubmit);
+
+window.addEventListener("online", updateNetworkStatus);
+window.addEventListener("offline", updateNetworkStatus);
+
+// TYPING INDICATOR - SEND EVENT
+let chatTypingTimer;
+
+const messageInput = document.getElementById("messageInput");
+
+if (messageInput) {
+    messageInput.addEventListener("input", () => {
+        if (!chatSocket || !chatSocket.connected) {
+            console.log("Typing: Socket not connected");
+            return;
+        }
+
+        if (!currentReceiverId) {
+            console.log("Typing: No contact selected");
+            return;
+        }
+
+        console.log("Sending typing event to:", currentReceiverId);
+
+        chatSocket.emit("typing", {
+            receiverId: currentReceiverId,
+            isTyping: true
+        });
+
+        clearTimeout(chatTypingTimer);
+
+        chatTypingTimer = setTimeout(() => {
+            if (chatSocket && chatSocket.connected) {
+                chatSocket.emit("typing", {
+                    receiverId: currentReceiverId,
+                    isTyping: false
+                });
+            }
+        }, 1200);
+    });
+}
+
+window.addEventListener("load", () => {
+    if (getToken() && getUser()) {
+        enterApp();
+    } else {
+        localStorage.removeItem("loggedIn");
+        showLogin();
+    }
+});
+function enterApp() {
+    console.log("Entering ChatConnect...");
+
+    $("loginPage").style.display = "none";
+    $("registerPage").style.display = "none";
+    $("app").style.display = "flex";
+    $("chatMain").style.display = "flex";
+    $("analyticsPage").style.display = "none";
+
+    connectChatSocket();
+    loadUser();
+    renderContacts();
+    updateNetworkStatus();
+    renderAnalytics();
+
+    $("messages").innerHTML = "";
+
+    console.log("ChatConnect app loaded successfully.");
+}
+
+// EXISTING FUNCTION — KEEP THIS
+// EXISTING FUNCTION — FIXED
+ let typingStopTimer;
+
+function showTyping() {
+    console.log("1. showTyping() called");
+
+    console.log("Socket connected:", chatSocket?.connected);
+    console.log("Current receiver:", currentReceiverId);
+
+    if (!chatSocket || !chatSocket.connected) {
+        console.error("Socket is not connected");
+        return;
+    }
+
+    if (!currentReceiverId) {
+        console.error("No contact selected");
+        return;
+    }
+
+    chatSocket.emit("typing", {
+        receiverId: currentReceiverId,
+        isTyping: true
+    });
+
+    console.log("2. Typing event emitted");
+
+    clearTimeout(typingStopTimer);
+
+    typingStopTimer = setTimeout(() => {
+        chatSocket.emit("typing", {
+            receiverId: currentReceiverId,
+            isTyping: false
+        });
+        console.log("Typing stopped");
+    }, 1200);
+}
+/* ===== ChatConnect file sharing ===== */
+
+let selectedChatFile = null;
+
+
+/* Select a file and show its preview */
+
+function attachFile(input) {
+    const file = input.files[0];
+
+    if (!file) return;
+
+    selectedChatFile = file;
+
+    const preview = document.getElementById("filePreview");
+
+    preview.innerHTML = "";
+
+    const fileName = document.createElement("span");
+    fileName.textContent = "📎 " + file.name;
+    fileName.title = file.name;
+
+    const removeButton = document.createElement("button");
+    removeButton.type = "button";
+    removeButton.textContent = "✖";
+    removeButton.title = "Remove selected file";
+
+    removeButton.onclick = function () {
+        selectedChatFile = null;
+
+        preview.innerHTML = "";
+        preview.style.display = "none";
+
+        document.getElementById("fileInput").value = "";
+    };
+
+    preview.appendChild(fileName);
+    preview.appendChild(removeButton);
+
+    preview.style.display = "flex";
+}
+
+
+/* Upload and send the selected file */
+
+async function sendSelectedFile() 
+{
+    if (!selectedChatFile) return;
+
+    if (!currentReceiverId) {
+        toast("Please select a contact first.");
+        return;
+    }
+
+    if (!getToken()) {
+        toast("Please login again.");
+        return;
+    }
+
+    const file = selectedChatFile;
+    const receiverId = currentReceiverId;
+
+    const captionInput = document.getElementById("messageInput");
+    const caption = captionInput.value.trim();
+
+    const formData = new FormData();
+
+    formData.append("file", file);
+    formData.append("to", receiverId);
+
+    if (caption) {
+        formData.append("caption", caption);
+    }
+
+    try {
+        const response = await fetch(
+            `${API_BASE}/api/files/upload`,
+            {
+                method: "POST",
+                headers: {
+                    Authorization: `Bearer ${getToken()}`
+                },
+                body: formData
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                data.message || "File upload failed"
+            );
+        }
+
+        /* Clear preview only after successful upload */
+
+        selectedChatFile = null;
+
+        const preview = document.getElementById("filePreview");
+        preview.innerHTML = "";
+        preview.style.display = "none";
+
+        document.getElementById("fileInput").value = "";
+        captionInput.value = "";
+
+        toast("File sent successfully!");
+
+        /* Refresh only the chat messages, not the whole page */
+
+        if (currentReceiverId === receiverId) {
+            await loadChatHistory(receiverId);
+        }
+
+    } catch (error) {
+        console.error("File sending error:", error);
+
+        toast(error.message || "Unable to send file.");
+    }
+}
+
+
+function logout() {
+    localStorage.removeItem("chatToken");
+
+    if (chatSocket) {
+        chatSocket.disconnect();
+    }
+
+    currentReceiverId = null;
+    location.reload();
+}
+
+window.logout = logout;
+
+</script>
+</body>
+</html>
